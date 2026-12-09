@@ -1,0 +1,209 @@
+================================================================================
+8-BIT LOGISIM CPU — REVISED VARIABLE-LENGTH (1 & 2 BYTE) INSTRUCTION SET
+================================================================================
+Architecture Notes:
+- Instruction Format : [Byte 1: 8-bit Opcode] ([Byte 2: 8-bit Immediate/Addr])
+- Register Timing    : All registers latch on the rising clock edge.
+- Step Counter Reset : Asynchronous (0x008000 / Bit 15) on its own trailing step.
+- Common Fetch (B1)  : Step 0 = 0x000200 (MAR <- PC)
+                       Step 1 = 0x001840 (IR <- RAM[MAR], PC <- PC + 1)
+- Operand Fetch (B2) : Step 2 = 0x000200 (MAR <- PC)
+                       Step 3 = 0x001040 (RAM_RE, PC <- PC + 1)
+
+--------------------------------------------------------------------------------
+ROM PIN MAP (24-BIT CONTROL WORD)
+--------------------------------------------------------------------------------
+Bit  | Hex Mask | Signal        | Description
+-----+----------+---------------+-----------------------------------------------
+0:1  | 0x000003 | ALU_OP        | 00 = ADD, 01 = SUB, 10 = AND, 11 = OR
+2    | 0x000004 | A_LD_EN       | Load register A
+3    | 0x000008 | B_LD_EN       | Load register B
+4    | 0x000010 | A_SEL         | 0 = load A from ALU, 1 = load A from memory/bus
+5    | 0x000020 | A_OUT_EN      | Drive register A onto data bus
+6    | 0x000040 | PC_INC        | Increment PC (or load target if PC_JMP = 1)
+7    | 0x000080 | PC_JMP        | Enable PC parallel jump load
+8    | 0x000100 | (Unused)      | Freed from 1-byte nibble operand-to-bus
+9    | 0x000200 | MAR_LD_EN     | Latch address into MAR
+10   | 0x000400 | HLT           | Halt CPU clock / execution
+11   | 0x000800 | IR_LD_EN      | Latch opcode byte into IR
+12   | 0x001000 | RAM_RE        | Read RAM[MAR] onto bus
+13   | 0x002000 | RAM_WE        | Write data bus into RAM[MAR]
+14   | 0x004000 | FLG_LD_EN     | Latch ALU flags (Z, C)
+15   | 0x008000 | STEP_RST      | Async micro-step counter reset (trailing step)
+16   | 0x010000 | MAR_SEL       | 0 = MAR reads from PC, 1 = MAR reads from BUS
+17   | 0x020000 | PC_TO_BUS     | Drive PC onto data bus
+18   | 0x040000 | LINK_OUT_EN   | Drive Link Register onto data bus
+19   | 0x080000 | LINK_LD_EN    | Latch data bus into Link Register
+20   | 0x100000 | X_INC		| Load / increment Index Register X
+21   | 0x200000 | X_JMP         | Enable X parallel load mode
+22   | 0x400000 | X_OUT         | Drive Index Register X onto data bus
+23   | 0x800000 | (Unused)      | Reserved / free
+
+================================================================================
+GROUP 0x00–0x0F : SYSTEM & FLOW CONTROL
+================================================================================
+Opcode | Mnemonic | Bytes | Operation & Microcode Steps (after B1 Fetch)
+-------+----------+-------+-----------------------------------------------------
+0x00   | NOP      | 1     | No operation; advances PC to next instruction.
+       |          |       |   Step 2: 0x008000 (STEP_RST)
+
+0x01   | HLT      | 1     | Halts execution.
+       |          |       |   Step 2: 0x000400 (HLT)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+0x02   | JMP n    | 2     | Direct unconditional jump: PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0010C0 (RAM_RE | PC_INC | PC_JMP)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x03   | JMP [n]  | 2     | Indirect unconditional jump: PC <- RAM[n].
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x0010C0 (RAM_RE | PC_INC | PC_JMP)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x04   | JZ n     | 2     | Jump if Zero flag set (Z == 1): PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0010C0 (RAM_RE | PC_INC | PC_JMP gated by Z)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x05   | JNZ n    | 2     | Jump if Zero flag clear (Z == 0): PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0010C0 (RAM_RE | PC_INC | PC_JMP gated by !Z)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x06   | JC n     | 2     | Jump if Carry flag set (C == 1): PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0010C0 (RAM_RE | PC_INC | PC_JMP gated by C)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x07   | JNC n    | 2     | Jump if Carry flag clear (C == 0): PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0010C0 (RAM_RE | PC_INC | PC_JMP gated by !C)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x08   | CALL n   | 2     | Save return PC to Link Register, then PC <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x0A0000 (PC_TO_BUS | LINK_LD_EN)
+       |          |       |   Step 5: 0x0010C0 (RAM_RE | PC_INC | PC_JMP)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x09   | RET      | 1     | Return from subroutine: PC <- Link Register.
+       |          |       |   Step 2: 0x0400C0 (LINK_OUT_EN | PC_INC | PC_JMP)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+================================================================================
+GROUP 0x10–0x1F : REGISTER A OPERATIONS
+================================================================================
+Opcode | Mnemonic | Bytes | Operation & Microcode Steps (after B1 Fetch)
+-------+----------+-------+-----------------------------------------------------
+0x10   | LDIA n   | 2     | Load 8-bit immediate n into A: A <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x001014 (RAM_RE | A_SEL | A_LD_EN)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x11   | LDA n    | 2     | Load A from memory address n: A <- RAM[n].
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x001014 (RAM_RE | A_SEL | A_LD_EN)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x12   | STA n    | 2     | Store A into memory address n: RAM[n] <- A.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x002020 (A_OUT_EN | RAM_WE)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+================================================================================
+GROUP 0x20–0x2F : REGISTER B OPERATIONS
+================================================================================
+Opcode | Mnemonic | Bytes | Operation & Microcode Steps (after B1 Fetch)
+-------+----------+-------+-----------------------------------------------------
+0x20   | LDIB n   | 2     | Load 8-bit immediate n into B: B <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x21   | LDB n    | 2     | Load B from memory address n: B <- RAM[n].
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+================================================================================
+GROUP 0x30–0x3F : INDEX REGISTER X OPERATIONS
+================================================================================
+Opcode | Mnemonic | Bytes | Operation & Microcode Steps (after B1 Fetch)
+-------+----------+-------+-----------------------------------------------------
+0x30   | LDX n    | 2     | Load 8-bit immediate n into X: X <- n.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x301000 (RAM_RE | X_LD_EN | X_JMP) 
+       |          |       |   Step 5: 0x008000 (STEP_RST)
+
+0x31   | LDXM n   | 2     | Load X from memory address n: X <- RAM[n].
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x301000 (RAM_RE | X_LD_EN | X_JMP) 
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x32   | STX [n]  | 2     | Store X into memory address n: RAM[n] <- X.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x011200 (RAM_RE | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 5: 0x402000 (X_OUT | RAM_WE)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x33   | STAX     | 1     | Store A into memory address X: RAM[X] <- A
+       |          |       |   Step 2: 0x410200 (X_OUT | MAR_SEL | MAR_LD_EN)
+       |          |       |   Step 3: 0x002020 (RAM_WE | A_OUT_EN)	
+       |          |       |   Step 4: 0x008000 (STEP_RST)
+	   
+0x34   | INX      | 1     |  Increment X 		   
+       |          |       |    Step 2: 0x100000 (X_INC)
+       |          |       |    Step 3: 0x008000 (STEP_RST)
+	   
+	   
+================================================================================
+GROUP 0x40–0x4F : ALU OPERATIONS
+================================================================================
+Opcode | Mnemonic | Bytes | Operation & Microcode Steps (after B1 Fetch)
+-------+----------+-------+-----------------------------------------------------
+0x40   | ADD      | 1     | A <- A + B; updates Z and C flags.
+       |          |       |   Step 2: 0x004004 (A_LD_EN | FLG_LD_EN | ALU_OP=00)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+0x41   | SUB      | 1     | A <- A - B; updates Z and C/borrow flags.
+       |          |       |   Step 2: 0x004005 (A_LD_EN | FLG_LD_EN | ALU_OP=01)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+0x42   | AND      | 1     | A <- A & B; updates Z flag.
+       |          |       |   Step 2: 0x004006 (A_LD_EN | FLG_LD_EN | ALU_OP=10)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+0x43   | OR       | 1     | A <- A | B; updates Z flag.
+       |          |       |   Step 2: 0x004007 (A_LD_EN | FLG_LD_EN | ALU_OP=11)
+       |          |       |   Step 3: 0x008000 (STEP_RST)
+
+0x44   | ADDI n    | 2     | B <- n, then A <- A + B; updates Z and C flags.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 5: 0x004004 (A_LD_EN | FLG_LD_EN | ALU_OP=00)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x45   | SUBI n   | 2     | B <- n, then A <- A - B; updates Z and C flags.
+       |          |       |   Step 2-3: Fetch B2 (n)s
+       |          |       |   Step 4: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 5: 0x004005 (A_LD_EN | FLG_LD_EN | ALU_OP=01)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x46   | ANDI n   | 2     | B <- n, then A <- A & B; updates Z flag.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 5: 0x004006 (A_LD_EN | FLG_LD_EN | ALU_OP=10)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+
+0x47   | ORI n    | 2     | B <- n, then A <- A | B; updates Z flag.
+       |          |       |   Step 2-3: Fetch B2 (n)
+       |          |       |   Step 4: 0x001008 (RAM_RE | B_LD_EN)
+       |          |       |   Step 5: 0x004007 (A_LD_EN | FLG_LD_EN | ALU_OP=11)
+       |          |       |   Step 6: 0x008000 (STEP_RST)
+================================================================================
