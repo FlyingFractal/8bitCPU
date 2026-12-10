@@ -1,5 +1,5 @@
 # 8bitCPU
-An 8 bit CPU simulated in the logic simulator app "Logisim-Evolution". It's a custom 8-bit accumulator CPU with a shared internal bus, and ROM-based microprogrammed control unit, paired with a custom two-pass C assembler (vibe-coded using free version of Gemini AI).
+An 8-bit CPU simulated in the logic simulator app "Logisim-Evolution". It's a custom 8-bit accumulator CPU with a shared internal bus, and ROM-based microprogrammed control unit, paired with a custom two-pass C assembler (vibe-coded using free version of Gemini AI).
 
 # Assembly
 The assembler directory contains the assembler source code in C, as well as the compiled .exe file for windows systems named asm8.exe .
@@ -25,4 +25,4 @@ The microcode directory contains the hexcode for the control unit ROM.
 # Examples
 Contains an example assembly source code for generating the fibonacci sequence and the assembled hex image; example hex image for a multiplication program, the operands are hard coded to 0x05 and 0x03.
 
-PS. Do not know how to use .md files. The formatting more than likely sucks. Will be improved with time. 
+PS. I do not know how to format .md files properly, and this is by no means a complete documentation of how this CPU is meant to work, but I will make it more exhaustive with time.
