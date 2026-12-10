@@ -29,6 +29,9 @@ The ALU supports only ADD, SUB, AND, and OR operations. The Flags are stored in 
 Run the assembler from your terminal to convert `.asm` source code into a Logisim v2.0 raw hex image:
 `./asm8 input.asm output.hex`
 
+## Examples
+Contains the assembly source code and assembled hex for fibonacci generating program, as well as a hex file for a multiplication program (multiplies the values stored at 0x01 and 0x03)
+
 ## Repository Contents
 * **[`COMP.circ`](./COMP.circ):** Main processor circuit for Logisim-Evolution.
 * **[`assembler/`](./assembler/):** Two-pass C assembler source code and Windows binary.
