@@ -1,0 +1,18 @@
+{
+  "name": "8-Bit CPU (Logisim-Evolution)",
+  "image": "https://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21"
+    }
+  },
+  "postCreateCommand": "sudo wget -q https://github.com -O /usr/local/bin/logisim.jar && printf '#!/bin/bash\\njava -jar /usr/local/bin/logisim.jar $(find /workspaces -name \"*.circ\" | head -n 1)\\n' > ~/Desktop/Run_CPU.sh && chmod +x ~/Desktop/Run_CPU.sh",
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Logisim Desktop",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
