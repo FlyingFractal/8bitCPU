@@ -10,7 +10,7 @@ This CPU uses a **variable-length instruction set** (1-byte and 2-byte instructi
 * **2-Byte Instructions:** Operations requiring an operand (e.g., `LDAI`, `LDA`). The first byte holds the opcode, and the immediate next byte holds the 8-bit literal value or target memory address.
 
 ### Addressing Modes Example
-* **Immediate (`LDAI n`):** Loads the literal value `n` from the next memory byte directly into the Accumulator.
+* **Immediate (`LDIA n`):** Loads the literal value `n` from the next memory byte directly into the Accumulator.
 * **Direct (`LDA n`):** Reads the byte `n` as a pointer, then loads the value stored *at* memory address `n` into the Accumulator.
 
 ## Assembly & Usage
@@ -24,11 +24,13 @@ The [`assembler/`](./assembler/) directory contains the C source code and a Wind
 4. **Formatting:** Write one instruction per line, with an optional label at the beginning (labels can occupy their own separate line as well)
 
 ## ALU
-The ALU supports only ADD, SUB, AND, and OR operations. The Flags are stored in a 3 bit register, with Z being the LSD, followed by N, and C the MSD.
-
+The ALU supports only ADD, SUB, AND, and OR operations. The Flags are stored in a 3 bit register, which arranged from Least Significant Digit to Most Significant Digit appear thus: Z, N, C
 ### Compiling Programs
 Run the assembler from your terminal to convert `.asm` source code into a Logisim v2.0 raw hex image:
-`assembler input.asm output.hex`
+`./asm8 input.asm output.hex`
+
+## Examples
+Contains the assembly source code and assembled hex for fibonacci generating program, as well as a hex file for a multiplication program (multiplies the values stored at 0x01 and 0x03)
 
 ## Repository Contents
 * **[`COMP.circ`](./COMP.circ):** Main processor circuit for Logisim-Evolution.
@@ -38,7 +40,8 @@ Run the assembler from your terminal to convert `.asm` source code into a Logisi
 * **[`examples/`](./examples/):** Sample programs, including a Fibonacci generator and a hardcoded multiplication routine.
 
 ## Acknowledgement 
-Acknowledgement is due to Mazin-03 github project Veecom, a 32 bit RISC-V style CPU. Admittedly I do not understand much about how it works, but it did inspire me to try to build one of my own, even if on a smaller scale. The book 'Code' by Charles Petzold was also inspiring and educating. I am also grateful to the authors and contributors to the Logisim-Evolution project; I have found it to be a fun and educating application. Thanks is due also to Gemini AI, on which I did rely during this project to look up info or for instance, write the compiler code. Lastly, the Computer Science series at the youtube channel CrashCourse hosted by Ms Carrie-Anne was influential too.
+Inspired in part by Mazin-03's github project [Veecom]{https://www.google.com/search?q=https://github.com/Mazin-03/Veecom}, Charles Petzolds _Code_ and the CrashCourse Computer Science series hosted by Carrie Anne Philbin. Thanks also to the [Logisim-Evolution]{https://github.com/logisim-evolution/logisim-evolution} contributors and to Gemini for assistance during development.
+
 
 Note: 
-This is by no means a complete description of the CPU yet and there's much room for improvement for clarity, depth etc. But I trust it should be easy enough to program and run programs on it for anyone. There are countless other 8-bit CPUs here on github. This is nothing new or ingenius, of course. It was only a hobby project to help broaden my knowledge of Computers and Computing. My designing process was very ad-hoc and so the final product is rather unpolished with wires everywhere and no overarching design philosophy. Though it was not a deliberate choice, it kight have the unintended benefit that because the whole CPU is in front of the user, it might be somewhat more approachable and easy to tinker with. I do not have much formal knowledge of Computer Architecture. The underlying components, such as the ALU and the registers were made after reading the book Code by Charles Petzold, combined with some help from the internet. Other things such as the Program Counter and ROM based decoder were googled and made on the fly. As such, you will see that this README file is rather lacking in formal descriptive terms of how this CPU is meant to eork, but that is because I have no clue. However, over the course of a few days, I did a lot of tinkering and debugging and the final product does not seem to have any bugs. When you load the COMP.circ file, initially all wires will appear RED and show error, but that us resolved by clicking the CLR button provided in the file. 
+This is by no means a complete description of the CPU yet and there's much room for improvement for clarity, depth etc. But I trust it should be easy enough to program and run programs on it for anyone. There are countless other 8-bit CPUs here on github. This is nothing new or ingenious, of course. It was only a hobby project to help broaden my personal knowledge of Computers and Computing. My designing process was very ad-hoc and so the final product is rather unpolished with wires everywhere and no overarching design philosophy. Though it was not a deliberate choice, it might have had the unintended benefit that because the whole CPU is in front of the user, it might be somewhat more approachable and easy to tinker with. I do not have much in the way of formal knowledge of Computer Architecture. The underlying components, such as the ALU and the registers were made after reading the book Code by Charles Petzold, combined with some help from the internet. Other things such as the Program Counter and ROM based decoder were googled and made on the fly. As such, you will see that this README file is rather lacking in formal descriptive terms of how this CPU is meant to work, but that is because I have no clue. However, over the course of a few days, I did a lot of tinkering and debugging so that the final product may be free of any bugs. 
