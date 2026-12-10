@@ -1,6 +1,7 @@
 # 8bitCPU
 
 An 8-bit accumulator processor built in Logisim-Evolution, featuring a shared internal bus, a ROM-based microcode control unit, and a custom two-pass C assembler (vibe-coded with Gemini). Most of the components like the Program Counter, the ALU, the registers etc.  are custom made by me whereas the RAM, ROM and a few other components are taken from the Logisim library.
+![CPU overview](./screenshots/CPU.png)
 
 ## Architecture & Instruction Format
 
