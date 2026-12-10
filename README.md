@@ -1,28 +1,38 @@
 # 8bitCPU
-An 8-bit CPU simulated in the logic simulator app "Logisim-Evolution". It's a custom 8-bit accumulator CPU with a shared internal bus, and ROM-based microprogrammed control unit, paired with a custom two-pass C assembler (vibe-coded using free version of Gemini AI).
 
-# Assembly
-The assembler directory contains the assembler source code in C, as well as ab  exe file (asm8.exe) compiled for windows.
-The instruction set is described in the C file as well as in the instruction set file in docs directory. 
+An 8-bit accumulator processor built in Logisim-Evolution, featuring a shared internal bus, a ROM-based microcode control unit, and a custom two-pass C assembler (vibe-coded with Gemini).
 
-Syntax: 1. Write the operand, if any, separated from the instruction by one whitespace and prefixed with the hexadecimal prefix 0x. Do not           wrap it in square brackets.     
-        2. Labels terminate in a colon, e.g., "loop:"                     
-        3. Use the directive .org to move the assembler address to any desired value, e.g., 
-           ".org 0x4 
-           LDA 0x1"
-           writes this instruction at the address 0x04.
-        4. Each line should contain only one instruction with an optional label at the start.
+## Architecture & Instruction Format
 
-The assembler takes as input a plain text file with extension .asm and outputs a logisim v.2 raw hex file with extension .hex.
-Example:
-Entering
-"assembler program.asm program.hex"
-in bash takes the assembly code in program.asm and outputs the hex to a new file program.hex
+This CPU uses a **variable-length instruction set** (1-byte and 2-byte instructions) to support a full 256-byte (`0x00`–`0xFF`) memory address space:
 
-# Microcode
-The microcode directory contains the hexcode for the control unit ROM.
+* **1-Byte Instructions:** Standalone commands that require no extra data (e.g., `HLT`, `NOP`). The opcode occupies a single memory byte.
+* **2-Byte Instructions:** Operations requiring an operand (e.g., `LDAI`, `LDA`). The first byte holds the opcode, and the immediate next byte holds the 8-bit literal value or target memory address.
 
-# Examples
-Contains assembly source code for generating the fibonacci sequence and its assembled hex image; a hex image for a multiplication program, the operands are hard coded to 0x05 and 0x03 at memory addresses 0x01 and 0x03
+### Addressing Modes Example
+* **Immediate (`LDAI n`):** Loads the literal value `n` from the next memory byte directly into the Accumulator.
+* **Direct (`LDA n`):** Reads the byte `n` as a pointer, then loads the value stored *at* memory address `n` into the Accumulator.
 
-PS. I do not yet know how to format .md files properly, and this is by no means a complete documentation of how this CPU is meant to work, but I will make it more exhaustive with time.
+## Assembly & Usage
+
+The [`assembler/`](./assembler/) directory contains the C source code and a Windows executable (`asm8.exe`). Full opcode lists are located in the [`docs/`](./docs/) folder.
+
+### Syntax Rules
+1. **Operands:** Separate the operand from the mnemonic with one space and use the `0x` hex prefix (do not use square brackets).
+2. **Labels:** End label names with a colon (e.g., `start:`).
+3. **Memory Placement:** Use `.org` to set the current assembly address. Because instructions vary in size, keep byte offsets in mind when placing data (for example, `.org 0x04 LDA 0x01` places the opcode at `0x04` and the operand at `0x05`).
+4. **Formatting:** Write one instruction per line, with an optional label at the beginning.
+
+### Compiling Programs
+Run the assembler from your terminal to convert `.asm` source code into a Logisim v2.0 raw hex image:
+`assembler input.asm output.hex`
+
+## Repository Contents
+* **[`COMP.circ`](./COMP.circ):** Main processor circuit for Logisim-Evolution.
+* **[`assembler/`](./assembler/):** Two-pass C assembler source code and Windows binary.
+* **[`docs/`](./docs/):** Full instruction set architecture (ISA) and opcode documentation.
+* **[`microcode/`](./microcode/):** Hex images for the control unit ROM.
+* **[`examples/`](./examples/):** Sample programs, including a Fibonacci generator and a hardcoded multiplication routine.
+
+PS. This is by no means a complete descruption of the CPU. I am still editing this.
+
