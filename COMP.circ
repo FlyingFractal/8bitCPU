@@ -97,8 +97,6 @@
     <appear>
       <circ-anchor facing="east" x="50" y="50"/>
       <circ-port dir="in" pin="1440,1070" x="70" y="80"/>
-      <circ-port dir="in" pin="560,340" x="50" y="70"/>
-      <circ-port dir="in" pin="570,350" x="60" y="80"/>
     </appear>
     <comp lib="0" loc="(1030,1040)" name="Constant"/>
     <comp lib="0" loc="(1040,880)" name="Tunnel">
@@ -164,14 +162,6 @@
       <a name="facing" val="north"/>
       <a name="label" val="CLR"/>
     </comp>
-    <comp lib="0" loc="(560,340)" name="Pin">
-      <a name="appearance" val="NewPins"/>
-      <a name="width" val="8"/>
-    </comp>
-    <comp lib="0" loc="(570,350)" name="Pin">
-      <a name="appearance" val="NewPins"/>
-      <a name="facing" val="north"/>
-    </comp>
     <comp lib="0" loc="(610,960)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="CLR"/>
@@ -211,9 +201,6 @@
     </comp>
     <comp lib="1" loc="(570,1050)" name="NOT Gate">
       <a name="facing" val="north"/>
-    </comp>
-    <comp lib="1" loc="(580,340)" name="Controlled Buffer">
-      <a name="width" val="8"/>
     </comp>
     <comp lib="1" loc="(670,530)" name="AND Gate">
       <a name="facing" val="north"/>
@@ -569,7 +556,6 @@
     <wire from="(570,610)" to="(1110,610)"/>
     <wire from="(570,610)" to="(570,760)"/>
     <wire from="(570,760)" to="(630,760)"/>
-    <wire from="(580,340)" to="(600,340)"/>
     <wire from="(580,620)" to="(1090,620)"/>
     <wire from="(580,620)" to="(580,740)"/>
     <wire from="(580,740)" to="(630,740)"/>
@@ -578,9 +564,8 @@
     <wire from="(590,820)" to="(630,820)"/>
     <wire from="(600,180)" to="(600,290)"/>
     <wire from="(600,180)" to="(700,180)"/>
-    <wire from="(600,290)" to="(600,340)"/>
+    <wire from="(600,290)" to="(600,370)"/>
     <wire from="(600,290)" to="(920,290)"/>
-    <wire from="(600,340)" to="(600,370)"/>
     <wire from="(600,370)" to="(600,600)"/>
     <wire from="(600,370)" to="(810,370)"/>
     <wire from="(600,600)" to="(600,720)"/>
