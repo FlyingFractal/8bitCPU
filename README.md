@@ -37,7 +37,7 @@ Run the assembler from your terminal to convert `.asm` source code into a Logisi
 * **[`microcode/`](./microcode/):** Hex images for the control unit ROM.
 * **[`examples/`](./examples/):** Sample programs, including a Fibonacci generator and a hardcoded multiplication routine.
 
-##Acknowledgement 
+## Acknowledgement 
 Acknowledgement is due to Mazin-03 github project Veecom, a 32 bit RISC-V style CPU. Admittedly I do not understand much about how it works, but it did inspire me to try to build one of my own, even if on a smaller scale. The book 'Code' by Charles Petzold was also inspiring and educating. I am also grateful to the authors and contributors to the Logisim-Evolution project, I have found it to be a fun and educating application. Thanks is due also to Gemini AI, on which I did rely during this project to look up info or for instance, write the compiler code. Lastly, the Computer Science series at the youtube channel CrashCourse hosted by Ms Carrie-Anne was influential too.
 
 Note: 
