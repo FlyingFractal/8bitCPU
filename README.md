@@ -41,7 +41,7 @@ Contains the assembly source code and assembled hex for fibonacci generating pro
 * **[`examples/`](./examples/):** Sample programs, including a Fibonacci generator and a hardcoded multiplication routine.
 
 ## Acknowledgement 
-Inspired in part by Mazin-03's github project [Veecom]{https://github.com/Mazin-03/Veecom}, Charles Petzolds _Code_ and the CrashCourse Computer Science series hosted by Carrie Anne Philbin. Thanks also to the [Logisim-Evolution]{https://github.com/logisim-evolution/logisim-evolution} contributors and to Gemini for assistance during development.
+Inspired in part by Mazin-03's github project [Veecom](https://github.com/Mazin-03/Veecom), Charles Petzolds _Code_ and the CrashCourse Computer Science series hosted by Carrie Anne Philbin. Thanks also to the [Logisim-Evolution](https://github.com/logisim-evolution/logisim-evolution) contributors and to Gemini for assistance during development.
 
 
 Note: 
