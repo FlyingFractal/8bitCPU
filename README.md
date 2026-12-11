@@ -8,7 +8,7 @@ An 8-bit accumulator processor built in Logisim-Evolution, featuring a shared in
 This CPU uses a **variable-length instruction set** (1-byte and 2-byte instructions) to support a full 256-byte (`0x00`–`0xFF`) memory address space:
 
 * **1-Byte Instructions:** Standalone commands that require no extra data (e.g., `HLT`, `NOP`). The opcode occupies a single memory byte.
-* **2-Byte Instructions:** Operations requiring an operand (e.g., `LDAI`, `LDA`). The first byte holds the opcode, and the immediate next byte holds the 8-bit literal value or target memory address.
+* **2-Byte Instructions:** Operations requiring an operand (e.g., `LDIA`, `LDA`). The first byte holds the opcode, and the immediate next byte holds the 8-bit literal value or target memory address.
 
 ### Addressing Modes Example
 * **Immediate (`LDIA n`):** Loads the literal value `n` from the next memory byte directly into the Accumulator.
